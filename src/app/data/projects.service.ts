@@ -1,12 +1,12 @@
 import { inject, Injectable } from '@angular/core';
-import { COLLECTIONS, DefaultHours, Project, ProjectColor, Task } from '@loopme/model';
+import { COLLECTIONS, Project, ProjectColor, Task } from '@loopme/model';
 import { addDoc, collection, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { FIRESTORE } from '../firebase/firebase-data.providers';
 import { PROJECT_COLORS } from '../ui/marker';
 import { projectsCollection, tasksCollection } from './collections';
 
-export type ProjectPatch = Partial<Pick<Project, 'name' | 'color' | 'archived'>>;
-export type TaskPatch = Partial<Pick<Task, 'name' | 'defaultHours' | 'archived'>>;
+export type ProjectPatch = Partial<Pick<Project, 'name' | 'color' | 'hourlyRate' | 'archived'>>;
+export type TaskPatch = Partial<Pick<Task, 'name' | 'defaultHours' | 'hourlyRate' | 'archived'>>;
 
 /** Writes to projects and tasks. Read them from `LiveCatalog`.
  * Provided on the lazy shell route (it needs FIRESTORE, which only exists there).
@@ -20,7 +20,7 @@ export class ProjectsService {
     const used = new Set(existing.map(p => p.color));
     const color: ProjectColor = PROJECT_COLORS.find(c => !used.has(c)) ?? PROJECT_COLORS[existing.length % PROJECT_COLORS.length];
     const now = new Date();
-    const project: Project = { id: '', name: name.trim(), color, archived: false, createdAt: now, updatedAt: now };
+    const project: Project = { id: '', name: name.trim(), color, hourlyRate: null, archived: false, createdAt: now, updatedAt: now };
     const ref = await addDoc(projectsCollection(this.#db), project);
     return { ...project, id: ref.id };
   };
@@ -32,9 +32,12 @@ export class ProjectsService {
       updatedAt: serverTimestamp(),
     });
 
-  readonly createTask = async (projectId: string, name: string, defaultHours: DefaultHours | null): Promise<Task> => {
+  readonly createTask = async (
+    projectId: string,
+    { name, defaultHours, hourlyRate }: Pick<Task, 'name' | 'defaultHours' | 'hourlyRate'>,
+  ): Promise<Task> => {
     const now = new Date();
-    const task: Task = { id: '', projectId, name: name.trim(), defaultHours, archived: false, createdAt: now, updatedAt: now };
+    const task: Task = { id: '', projectId, name: name.trim(), defaultHours, hourlyRate, archived: false, createdAt: now, updatedAt: now };
     const ref = await addDoc(tasksCollection(this.#db), task);
     return { ...task, id: ref.id };
   };

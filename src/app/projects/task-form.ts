@@ -1,15 +1,19 @@
-import { afterNextRender, Component, ElementRef, input, OnInit, output, signal, viewChild } from '@angular/core';
+import { afterNextRender, Component, computed, ElementRef, inject, input, OnInit, output, signal, viewChild } from '@angular/core';
 import { form, FormField, validate } from '@angular/forms/signals';
-import { DefaultHours, defaultHoursProblem, Task, taskNameProblem, toDefaultHours } from '@loopme/model';
+import { DefaultHours, defaultHoursProblem, parseRate, rateProblem, Task, taskNameProblem, toDefaultHours } from '@loopme/model';
 import { TranslatePipe } from '@ngx-translate/core';
+import { LanguageService } from '../i18n/language.service';
 import { formatClock, parseClock } from '../ui/clock-time';
+import { formatRateInput } from '../ui/format';
 
 export interface TaskFormValue {
   name: string;
   defaultHours: DefaultHours | null;
+  /** `null` = use the project's rate. */
+  hourlyRate: number | null;
 }
 
-/** Inline form to add or edit a task: name plus optional default hours (pre-fill for manual periods). */
+/** Inline form to add or edit a task: name, optional default hours (pre-fill for manual periods) and optional hourly rate. */
 @Component({
   selector: 'app-task-form',
   imports: [FormField, TranslatePipe],
@@ -22,11 +26,16 @@ export class TaskForm implements OnInit {
   readonly tasks = input.required<Task[]>();
   /** The task being edited; omit to add a new one. */
   readonly task = input<Task>();
+  /** Shown as the rate field's placeholder: what an empty rate falls back to. */
+  readonly projectRate = input<number | null>(null);
   readonly busy = input(false);
   readonly saved = output<TaskFormValue>();
   readonly cancelled = output<void>();
 
-  readonly #model = signal({ name: '', start: '', end: '' });
+  readonly #locale = inject(LanguageService).locale;
+  protected readonly ratePlaceholder = computed(() => formatRateInput(this.projectRate(), this.#locale()));
+
+  readonly #model = signal({ name: '', start: '', end: '', rate: '' });
   protected readonly fields = form(this.#model, path => {
     validate(path.name, ({ value }) => {
       const problem = taskNameProblem(value(), this.projectId(), this.tasks(), this.task()?.id);
@@ -41,6 +50,10 @@ export class TaskForm implements OnInit {
       const end = value() ? parseClock(value()) : null;
       const problem = defaultHoursProblem(start, end);
       return problem ? { kind: problem, message: `projects.errors.hours.${problem}` } : null;
+    });
+    validate(path.rate, ({ value }) => {
+      const problem = rateProblem(value());
+      return problem ? { kind: problem, message: `projects.errors.rate.${problem}` } : null;
     });
   });
 
@@ -57,6 +70,7 @@ export class TaskForm implements OnInit {
         name: task.name,
         start: task.defaultHours ? formatClock(task.defaultHours.start) : '',
         end: task.defaultHours ? formatClock(task.defaultHours.end) : '',
+        rate: formatRateInput(task.hourlyRate, this.#locale()),
       });
     }
   }
@@ -71,11 +85,13 @@ export class TaskForm implements OnInit {
     event.preventDefault();
     this.fields.name().markAsTouched();
     this.fields.end().markAsTouched();
+    this.fields.rate().markAsTouched();
     if (!this.fields().valid() || this.busy()) return;
-    const { name, start, end } = this.#model();
+    const { name, start, end, rate } = this.#model();
     this.saved.emit({
       name,
       defaultHours: toDefaultHours(start ? parseClock(start) : null, end ? parseClock(end) : null),
+      hourlyRate: parseRate(rate),
     });
   };
 

@@ -1,14 +1,16 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
-import { Project, projectNameProblem, ProjectColor, RepoRule, Task } from '@loopme/model';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { parseRate, Project, projectNameProblem, ProjectColor, rateProblem, RepoRule, Task } from '@loopme/model';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ProjectsService } from '../data/projects.service';
+import { LanguageService } from '../i18n/language.service';
 import { formatClock } from '../ui/clock-time';
+import { formatAmount, formatRateInput } from '../ui/format';
 import { Marker, PROJECT_COLORS } from '../ui/marker';
 import { ToastService } from '../ui/toast.service';
 import { RepoRules } from './repo-rules';
 import { TaskForm, TaskFormValue } from './task-form';
 
-/** One project: rename, color, archive, its tasks and its GitHub repos. Archive and restore offer Undo. */
+/** One project: rename, color, hourly rate, archive, its tasks and its GitHub repos. Archive and restore offer Undo. */
 @Component({
   selector: 'app-project-card',
   imports: [TranslatePipe, Marker, TaskForm, RepoRules],
@@ -26,6 +28,7 @@ export class ProjectCard {
 
   readonly #service = inject(ProjectsService);
   readonly #toasts = inject(ToastService);
+  readonly #locale = inject(LanguageService).locale;
 
   protected readonly colors = PROJECT_COLORS;
   protected readonly clock = formatClock;
@@ -42,6 +45,24 @@ export class ProjectCard {
   protected readonly activeTasks = computed(() => this.ownTasks().filter(t => !t.archived));
   protected readonly archivedTasks = computed(() => this.ownTasks().filter(t => t.archived));
   protected readonly nameProblem = computed(() => projectNameProblem(this.name(), this.projects(), this.project().id));
+
+  /** The stored rate as field text. A computed, so saving another field doesn't reset what's typed. */
+  readonly #storedRate = computed(() => formatRateInput(this.project().hourlyRate, this.#locale()));
+  /** The rate field's text; follows the stored rate (and language) until edited. */
+  protected readonly rate = signal('');
+  protected readonly rateLeft = signal(false);
+  protected readonly rateError = computed(() => rateProblem(this.rate()));
+  protected readonly rateChanged = computed(() => !this.rateError() && parseRate(this.rate()) !== this.project().hourlyRate);
+
+  /** `DKK 850.00` for a task's own rate. */
+  protected readonly amount = (value: number): string => formatAmount(value, this.#locale());
+
+  constructor() {
+    effect(() => {
+      this.rate.set(this.#storedRate());
+      this.rateLeft.set(false);
+    });
+  }
 
   protected readonly startRename = (): void => {
     this.name.set(this.project().name);
@@ -71,6 +92,18 @@ export class ProjectCard {
   protected readonly setColor = (color: ProjectColor): Promise<boolean> =>
     this.#run(() => this.#service.updateProject(this.project().id, { color }));
 
+  protected readonly saveRate = async (event: Event): Promise<void> => {
+    event.preventDefault();
+    this.rateLeft.set(true);
+    if (this.rateError() || this.busy() || !this.rateChanged()) return;
+    await this.#run(() => this.#service.updateProject(this.project().id, { hourlyRate: parseRate(this.rate()) }));
+  };
+
+  protected readonly resetRate = (): void => {
+    this.rate.set(this.#storedRate());
+    this.rateLeft.set(false);
+  };
+
   protected readonly setArchived = async (archived: boolean): Promise<void> => {
     const { id, name } = this.project();
     if (await this.#run(() => this.#service.updateProject(id, { archived }))) {
@@ -86,9 +119,7 @@ export class ProjectCard {
   protected readonly saveTask = async (value: TaskFormValue): Promise<void> => {
     const editing = this.taskForm();
     const ok = await this.#run(() =>
-      editing && editing !== 'new'
-        ? this.#service.updateTask(editing, value)
-        : this.#service.createTask(this.project().id, value.name, value.defaultHours),
+      editing && editing !== 'new' ? this.#service.updateTask(editing, value) : this.#service.createTask(this.project().id, value),
     );
     if (ok) this.taskForm.set(null);
   };

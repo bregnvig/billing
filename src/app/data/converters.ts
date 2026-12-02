@@ -13,6 +13,9 @@ const auditFromFirestore = (data: DocumentData) => ({
   updatedAt: toDate(data['updatedAt'])!,
 });
 
+/** Older documents have no rate. */
+const rateFromFirestore = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+
 export const projectConverter: FirestoreDataConverter<Project> = {
   toFirestore: ({ id: _id, ...p }: Project): DocumentData => ({ ...p, ...auditToFirestore(p) }),
   fromFirestore: (snapshot: QueryDocumentSnapshot, options?: SnapshotOptions): Project => {
@@ -21,6 +24,7 @@ export const projectConverter: FirestoreDataConverter<Project> = {
       id: snapshot.id,
       name: data['name'],
       color: data['color'] ?? null,
+      hourlyRate: rateFromFirestore(data['hourlyRate']),
       archived: data['archived'] ?? false,
       ...auditFromFirestore(data),
     };
@@ -36,6 +40,7 @@ export const taskConverter: FirestoreDataConverter<Task> = {
       projectId: data['projectId'],
       name: data['name'],
       defaultHours: isDefaultHours(data['defaultHours']) ? data['defaultHours'] : null,
+      hourlyRate: rateFromFirestore(data['hourlyRate']),
       archived: data['archived'] ?? false,
       ...auditFromFirestore(data),
     };

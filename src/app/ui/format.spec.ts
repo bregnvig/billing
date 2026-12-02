@@ -1,4 +1,5 @@
 import {
+  formatAmount,
   formatChange,
   formatDateTime,
   formatDay,
@@ -6,6 +7,7 @@ import {
   formatLongDate,
   formatMonth,
   formatRange,
+  formatRateInput,
   formatTime,
   formatWeekday,
 } from './format';
@@ -61,5 +63,21 @@ describe('durations', () => {
     expect(formatChange(10_000, 0)).toBe('±0:00');
     // 6m50s vs 0: shown as 0:06, so the change is +0:06 (not rounded up to +0:07)
     expect(formatChange(6 * min + 50_000, 0)).toBe('+0:06');
+  });
+});
+
+describe('amounts', () => {
+  // Intl's spaces vary between runtimes (space or no-break space).
+  const spaced = (s: string) => s.replace(/\s/g, ' ');
+
+  it('formats DKK by language', () => {
+    expect(spaced(formatAmount(1250.5, 'en-GB'))).toBe('DKK 1,250.50');
+    expect(spaced(formatAmount(1250.5, 'da-DK'))).toBe('1.250,50 kr.');
+  });
+
+  it('shows a rate for editing with the language decimal sign', () => {
+    expect(formatRateInput(850.5, 'en-GB')).toBe('850.5');
+    expect(formatRateInput(850.5, 'da-DK')).toBe('850,5');
+    expect(formatRateInput(null, 'da-DK')).toBe('');
   });
 });

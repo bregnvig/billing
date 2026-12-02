@@ -1,19 +1,32 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
-import { addDays, daysInMonth, IsoDate, monthSummary, ProjectColor, startOfMonth, startOfWeek, toIsoDate } from '@loopme/model';
+import {
+  addDays,
+  daysInMonth,
+  IsoDate,
+  monthAmounts,
+  monthSummary,
+  ProjectColor,
+  startOfMonth,
+  startOfWeek,
+  toIsoDate,
+} from '@loopme/model';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LiveCatalog } from '../data/live-catalog';
 import { liveEntries } from '../data/live';
 import { LanguageService } from '../i18n/language.service';
 import { dayStart } from '../overview/dates';
 import { injectNow } from '../ui/clock';
-import { formatDuration, formatMonth, formatRange } from '../ui/format';
+import { formatAmount, formatDuration, formatMonth, formatRange } from '../ui/format';
 import { Marker, PROJECT_COLORS } from '../ui/marker';
 
 const isMonth = (value: string | undefined): value is string => !!value && /^\d{4}-\d{2}$/.test(value);
 
-/** The month view: the month's total per week, then a card per project with its tasks per week. */
+/**
+ * The month view: the month's total per week, then a card per project with its tasks per week.
+ * The only place prices show: what the time is worth at the project/task hourly rates.
+ */
 @Component({
   selector: 'app-month-page',
   imports: [TranslatePipe, Marker, RouterLink, NgTemplateOutlet],
@@ -47,6 +60,12 @@ export class MonthPage {
   });
 
   readonly #summary = computed(() => monthSummary(this.#entries.value() ?? [], this.monthStart(), this.now()));
+  /** Same row order as the summary. */
+  readonly #amounts = computed(() => monthAmounts(this.#summary(), this.#catalog.projects(), this.#catalog.tasks()));
+  /** Prices only show when some of the month's time has a rate. */
+  protected readonly priced = computed(() => this.#amounts().rows.some(r => r.amount !== null));
+  protected readonly totalAmount = computed(() => this.#amounts().total);
+  protected readonly unpriced = computed(() => this.#amounts().unpricedMs);
 
   protected readonly weeks = computed(() =>
     this.#summary().weeks.map(w => ({
@@ -67,12 +86,14 @@ export class MonthPage {
     );
     const taskNames = new Map(this.#catalog.tasks().map(t => [t.id, t.name]));
     const rows = this.#summary().rows;
+    const amounts = this.#amounts().rows;
     // One scale for all cards, so bars compare across projects.
     const max = Math.max(1, ...rows.flatMap(r => r.weeks));
-    return rows.map(row => {
+    return rows.map((row, r) => {
       const project = row.projectId ? projects.get(row.projectId) : undefined;
-      const tasks = row.tasks.map(task => ({
+      const tasks = row.tasks.map((task, t) => ({
         ...task,
+        amount: amounts[r].tasks[t]?.amount ?? null,
         key: task.taskId ?? '',
         name: task.taskId ? (taskNames.get(task.taskId) ?? null) : null,
         labelKey: task.taskId ? 'monthView.unknownTask' : 'monthView.noTask',
@@ -84,6 +105,7 @@ export class MonthPage {
         color: project?.color ?? null,
         bar: row.projectId === null ? 'var(--color-unassigned)' : `var(--color-project-${project?.color ?? 'blue'})`,
         total: row.total,
+        amount: amounts[r].amount,
         weeks: row.weeks.map(ms => ({ ms, pct: (ms / max) * 100 })),
         // Only worth listing when the project's time is split, or sits on a task.
         tasks: tasks.length > 1 || tasks[0]?.taskId ? tasks : [],
@@ -95,6 +117,7 @@ export class MonthPage {
   protected readonly unassigned = computed(() => this.#summary().rows.find(r => r.projectId === null)?.total ?? 0);
 
   protected readonly duration = formatDuration;
+  protected readonly money = (amount: number): string => formatAmount(amount, this.#locale());
   protected readonly minute = 60_000;
 
   protected readonly goToMonth = (offset: number): void => {
