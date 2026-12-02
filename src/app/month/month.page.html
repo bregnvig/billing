@@ -30,9 +30,19 @@
       </h2>
       <p class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
         <span class="text-xl tabular-nums">{{ duration(total()) }}</span>
-        @if (unassigned() >= minute) {
+        @if (priced()) {
+        <span class="text-xl text-muted" aria-hidden="true">·</span>
+        <span class="text-xl tabular-nums">
+          <span class="sr-only">{{ 'monthView.amount' | translate }}:</span>
+          {{ money(totalAmount()) }}
+        </span>
+        } @if (unassigned() >= minute) {
         <span class="rounded-full border border-unassigned px-3 py-1 text-xs tabular-nums">
           {{ 'overview.unassigned' | translate: { duration: duration(unassigned()) } }}
+        </span>
+        } @if (priced() && unpriced() >= minute) {
+        <span class="rounded-full border border-line px-3 py-1 text-xs text-muted tabular-nums">
+          {{ 'monthView.unpriced' | translate: { duration: duration(unpriced()) } }}
         </span>
         }
       </p>
@@ -66,6 +76,12 @@
           {{ card.name ?? (card.labelKey! | translate) }}
         </span>
         <span class="text-xl tabular-nums">{{ duration(card.total) }}</span>
+        @if (card.amount !== null) {
+        <span class="text-base text-muted tabular-nums">
+          <span class="sr-only">{{ 'monthView.amount' | translate }}:</span>
+          {{ money(card.amount) }}
+        </span>
+        }
       </h2>
       <div class="mt-4 overflow-x-auto">
         <table class="w-full min-w-xl table-fixed text-sm tabular-nums">
@@ -75,6 +91,9 @@
             <col />
             }
             <col />
+            @if (priced()) {
+            <col class="w-28" />
+            }
           </colgroup>
           <thead>
             <tr class="text-xs text-muted">
@@ -85,6 +104,9 @@
               <th scope="col" class="px-2 pb-2 text-right font-medium">{{ 'monthView.weekShort' | translate: { week: w.week } }}</th>
               }
               <th scope="col" class="px-2 pb-2 text-right font-medium">{{ 'monthView.total' | translate }}</th>
+              @if (priced()) {
+              <th scope="col" class="px-2 pb-2 text-right font-medium">{{ 'monthView.amount' | translate }}</th>
+              }
             </tr>
           </thead>
           <tbody>
@@ -101,6 +123,10 @@
               </td>
               }
               <td class="px-2 text-right align-bottom text-xs font-medium">{{ duration(card.total) }}</td>
+              @if (priced()) {
+              <ng-container
+                *ngTemplateOutlet="amountCell; context: { amount: card.amount, unassigned: card.key === '', row: 'align-bottom text-xs font-medium' }" />
+              }
             </tr>
             @for (task of card.tasks; track task.key) {
             <tr class="border-t border-line">
@@ -111,6 +137,9 @@
               <td class="px-2 py-3 text-right" [class.text-muted]="ms < minute">{{ ms < minute ? '–' : duration(ms) }}</td>
               }
               <td class="px-2 py-3 text-right font-medium">{{ duration(task.total) }}</td>
+              @if (priced()) {
+              <ng-container *ngTemplateOutlet="amountCell; context: { amount: task.amount, unassigned: false, row: 'py-3' }" />
+              }
             </tr>
             }
           </tbody>
@@ -133,4 +162,17 @@
     (click)="goToMonth(offset)">
     <span class="material-symbols-outlined" aria-hidden="true">{{ icon }}</span>
   </button>
+</ng-template>
+
+<!-- A price cell: the amount, or a muted dash when there is no rate (nothing for unassigned time). -->
+<ng-template #amountCell let-amount="amount" let-unassigned="unassigned" let-row="row">
+  @if (amount !== null) {
+  <td class="px-2 text-right" [class]="row">{{ money(amount) }}</td>
+  } @else {
+  <td class="px-2 text-right text-muted" [class]="row" [title]="unassigned ? '' : ('monthView.noRate' | translate)">
+    –@if (!unassigned) {
+    <span class="sr-only">{{ 'monthView.noRate' | translate }}</span>
+    }
+  </td>
+  }
 </ng-template>

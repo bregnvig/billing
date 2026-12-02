@@ -72,6 +72,40 @@
   }
 </fieldset>
 
+<form novalidate class="mt-4" (submit)="saveRate($event)" (keydown.escape)="resetRate()">
+  <div class="flex flex-wrap items-center gap-2">
+    <label [for]="'project-rate-' + project().id" class="mr-2 text-xs text-muted">{{ 'projects.rate.label' | translate }}</label>
+    <input
+      [id]="'project-rate-' + project().id"
+      class="h-10 w-32 rounded-md border border-line bg-surface px-3 text-right tabular-nums outline-none focus:border-2 focus:border-accent"
+      inputmode="decimal"
+      autocomplete="off"
+      [placeholder]="'projects.rate.none' | translate"
+      [value]="rate()"
+      (input)="rate.set($any($event.target).value)"
+      (blur)="rateLeft.set(true)"
+      [attr.aria-invalid]="rateLeft() && !!rateError()"
+      [attr.aria-describedby]="'project-rate-hint-' + project().id" />
+    <span class="text-xs text-muted">{{ 'projects.rate.unit' | translate }}</span>
+    @if (rateChanged()) {
+    <button
+      type="submit"
+      class="h-9 rounded-full bg-accent px-4 font-medium text-on-accent transition-opacity duration-150 hover:opacity-90 disabled:opacity-60"
+      [disabled]="busy()">
+      {{ 'projects.save' | translate }}
+    </button>
+    }
+  </div>
+  <p
+    [id]="'project-rate-hint-' + project().id"
+    class="mt-1 text-xs"
+    [class.text-danger]="rateLeft() && rateError()"
+    [class.text-muted]="!(rateLeft() && rateError())">
+    @if (rateLeft() && rateError(); as problem) { {{ 'projects.errors.rate.' + problem | translate }} } @else { {{ 'projects.rate.hint' |
+    translate }} }
+  </p>
+</form>
+
 <h3 class="mt-6 text-xs font-medium text-muted">{{ 'projects.tasks' | translate }}</h3>
 <ul class="mt-2 divide-y divide-line border-y border-line">
   @for (task of activeTasks(); track task.id) {
@@ -81,12 +115,16 @@
       [projectId]="project().id"
       [tasks]="tasks()"
       [task]="task"
+      [projectRate]="project().hourlyRate"
       [busy]="busy()"
       (saved)="saveTask($event)"
       (cancelled)="taskForm.set(null)" />
     } @else {
     <div class="flex min-h-10 flex-wrap items-center gap-x-4 gap-y-1 px-2">
       <span class="min-w-40 flex-1">{{ task.name }}</span>
+      @if (task.hourlyRate !== null) {
+      <span class="text-muted tabular-nums">{{ 'projects.rate.perHour' | translate: { amount: amount(task.hourlyRate) } }}</span>
+      }
       <span class="text-muted tabular-nums">
         @if (task.defaultHours; as hours) { {{ clock(hours.start) }}–{{ clock(hours.end) }} } @else { {{ 'projects.task.noDefault' |
         translate }} }
@@ -121,6 +159,7 @@
   class="mt-3"
   [projectId]="project().id"
   [tasks]="tasks()"
+  [projectRate]="project().hourlyRate"
   [busy]="busy()"
   (saved)="saveTask($event)"
   (cancelled)="taskForm.set(null)" />

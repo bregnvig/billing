@@ -3,8 +3,8 @@ import type { Project, Task } from './entities';
 import { defaultHoursProblem, projectNameProblem, taskNameProblem, toDefaultHours } from './projects';
 
 const audit = { archived: false, createdAt: new Date(0), updatedAt: new Date(0) };
-const projects: Project[] = [{ id: 'a', name: 'Acme', color: 'blue', ...audit }];
-const tasks: Task[] = [{ id: 't', projectId: 'a', name: 'API', defaultHours: null, ...audit }];
+const projects: Project[] = [{ id: 'a', name: 'Acme', color: 'blue', hourlyRate: null, ...audit }];
+const tasks: Task[] = [{ id: 't', projectId: 'a', name: 'API', defaultHours: null, hourlyRate: null, ...audit }];
 
 describe('project and task validation', () => {
   it('requires a name of at most 60 characters', () => {

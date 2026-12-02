@@ -81,3 +81,16 @@ export const formatChange = (current: number, previous: number): string => {
   const sign = minutes > 0 ? '+' : minutes < 0 ? '−' : '±';
   return `${sign}${formatDuration(Math.abs(minutes) * MINUTE)}`;
 };
+
+const amountFormatters = new Map<Locale, Intl.NumberFormat>();
+
+/** `DKK 1,250.00` / `1.250,00 kr.`: hourly rates and what the time is worth, always in DKK. */
+export const formatAmount = (amount: number, locale: Locale): string => {
+  let f = amountFormatters.get(locale);
+  if (!f) amountFormatters.set(locale, (f = new Intl.NumberFormat(locale, { style: 'currency', currency: 'DKK' })));
+  return f.format(amount);
+};
+
+/** A rate as typed in a field: `850.5` / `850,5` (no thousands separator, see `rateProblem`). */
+export const formatRateInput = (rate: number | null, locale: Locale): string =>
+  rate === null ? '' : locale === 'da-DK' ? String(rate).replace('.', ',') : String(rate);

@@ -12,6 +12,7 @@
 
 - **Project**: something hours can be booked against. Every time entry is booked on at most one project.
 - **Task**: an optional subdivision of a project. A time entry may or may not reference a task.
+- **Hourly rate** (DKK, optional) on projects and tasks: a task's own rate wins, otherwise the project's (`model/rates.ts`). Amounts count whole minutes, like the durations shown. Prices show **only in the month view**; time without a rate is reported, not priced.
 - **Time entry**: all time on **one day** for one project + task combination. Document id is `{date}_{projectId}_{taskId}` (empty segments for null), see `timeEntryId()`.
   - Holds a list of **periods** (start/end), because the same project/task is often worked on several times a day.
   - Each period has a `type`: `work` or `break`. Breaks are recorded but don't count toward worked hours.
@@ -52,7 +53,7 @@ Collections: `projects`, `tasks`, `timeEntries`, `repoRules` (owner read/write),
 
 - A weekday view (Mon–Fri) showing hours worked per day, broken down by project/task.
 - Editing start/stop times and the project/task assignment of an entry.
-- A month view: worked hours per project, task and ISO week, with project and month totals.
+- A month view: worked hours per project, task and ISO week, with project and month totals, and what they're worth at the hourly rates.
 - Managing projects and their (optional) tasks.
 
 ## Tech stack

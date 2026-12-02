@@ -235,7 +235,10 @@
     "total": "Total",
     "noTask": "No task",
     "unknownTask": "Unknown task",
-    "noTime": "No time recorded this month."
+    "noTime": "No time recorded this month.",
+    "amount": "Amount",
+    "unpriced": "{{duration}} without an hourly rate",
+    "noRate": "No hourly rate"
   },
   "picker": {
     "search": "Search projects",
@@ -322,7 +325,11 @@
         "incomplete": "Enter both a default start and end, or neither.",
         "endBeforeStart": "Default end must be after the start."
       },
-      "save": "Couldn't save. Check your connection and try again."
+      "save": "Couldn't save. Check your connection and try again.",
+      "rate": {
+        "format": "Use a number like 850 or 850.50.",
+        "tooHigh": "Use at most 100,000."
+      }
     },
     "repos": {
       "title": "GitHub repositories",
@@ -340,6 +347,15 @@
         "taken": "Already mapped to {{name}}."
       },
       "removed": "{{repo}} removed"
+    },
+    "rate": {
+      "label": "Hourly rate",
+      "unit": "DKK per hour",
+      "none": "None",
+      "hint": "Optional. Tasks can have their own rate. Prices only show in the month view.",
+      "perHour": "{{amount}}/h",
+      "taskLabel": "Hourly rate",
+      "taskHint": "The hourly rate is optional. Leave it empty to use the project's rate."
     }
   },
   "consent": {

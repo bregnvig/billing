@@ -19,6 +19,8 @@ export interface Project {
   name: string;
   /** Optional palette color; `null` lets the UI pick one by position. */
   color: ProjectColor | null;
+  /** Price per worked hour in DKK; `null` = not priced. Tasks can override it (`Task.hourlyRate`). */
+  hourlyRate: number | null;
   /** Archived projects are hidden from pickers but keep their history. */
   archived: boolean;
   createdAt: Date;
@@ -38,6 +40,8 @@ export interface Task {
   name: string;
   /** Pre-fills new manual periods for this task; `null` = none. */
   defaultHours: DefaultHours | null;
+  /** Price per worked hour in DKK; `null` = use the project's rate. */
+  hourlyRate: number | null;
   archived: boolean;
   createdAt: Date;
   updatedAt: Date;

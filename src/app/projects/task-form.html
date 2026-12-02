@@ -38,6 +38,19 @@
         [attr.aria-invalid]="fields.end().touched() && fields.end().invalid()"
         (blur)="normalize('end')" />
     </div>
+    <div class="w-32">
+      <label [for]="'task-rate-' + projectId()" class="block text-xs font-medium text-muted">
+        {{ 'projects.rate.taskLabel' | translate }}
+      </label>
+      <input
+        [id]="'task-rate-' + projectId()"
+        class="mt-1 h-10 w-full rounded-md border border-line bg-surface px-3 text-right tabular-nums outline-none focus:border-2 focus:border-accent"
+        [placeholder]="ratePlaceholder()"
+        inputmode="decimal"
+        autocomplete="off"
+        [formField]="fields.rate"
+        [attr.aria-invalid]="fields.rate().touched() && fields.rate().invalid()" />
+    </div>
     <div class="flex gap-2">
       <button type="button" class="h-10 rounded-full px-4 transition-colors duration-150 hover:bg-raised" (click)="cancelled.emit()">
         {{ 'projects.cancel' | translate }}
@@ -55,7 +68,10 @@
     <p class="text-danger">{{ key | translate }}</p>
     } @if (fields.end().touched() && (fields.end().errors()[0]?.message ?? fields.start().errors()[0]?.message); as key) {
     <p class="text-danger">{{ key | translate }}</p>
+    } @if (fields.rate().touched() && fields.rate().errors()[0]?.message; as key) {
+    <p class="text-danger">{{ key | translate }}</p>
     }
     <p class="text-muted">{{ 'projects.task.defaultHint' | translate }}</p>
+    <p class="text-muted">{{ 'projects.rate.taskHint' | translate }}</p>
   </div>
 </form>

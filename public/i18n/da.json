@@ -235,7 +235,10 @@
     "total": "I alt",
     "noTask": "Uden opgave",
     "unknownTask": "Ukendt opgave",
-    "noTime": "Ingen tid registreret i denne måned."
+    "noTime": "Ingen tid registreret i denne måned.",
+    "amount": "Beløb",
+    "unpriced": "{{duration}} uden timepris",
+    "noRate": "Ingen timepris"
   },
   "picker": {
     "search": "Søg i projekter",
@@ -322,7 +325,11 @@
         "incomplete": "Angiv både standardstart og -slut, eller ingen af dem.",
         "endBeforeStart": "Standardslut skal være efter start."
       },
-      "save": "Kunne ikke gemme. Tjek forbindelsen, og prøv igen."
+      "save": "Kunne ikke gemme. Tjek forbindelsen, og prøv igen.",
+      "rate": {
+        "format": "Skriv et tal som 850 eller 850,50.",
+        "tooHigh": "Højst 100.000."
+      }
     },
     "repos": {
       "title": "GitHub-repositories",
@@ -340,6 +347,15 @@
         "taken": "Hører allerede til {{name}}."
       },
       "removed": "{{repo}} fjernet"
+    },
+    "rate": {
+      "label": "Timepris",
+      "unit": "kr. pr. time",
+      "none": "Ingen",
+      "hint": "Valgfri. Opgaver kan have deres egen timepris. Priser vises kun i månedsvisningen.",
+      "perHour": "{{amount}}/t",
+      "taskLabel": "Timepris",
+      "taskHint": "Timeprisen er valgfri. Lad den være tom for at bruge projektets timepris."
     }
   },
   "consent": {
