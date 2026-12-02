@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { COLLECTIONS, Project, ProjectColor, Task } from '@loopme/model';
 import { addDoc, collection, doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { FIRESTORE } from '../firebase/firebase-data.providers';
-import { PROJECT_COLORS } from '../ui/marker';
+import { PROJECT_COLORS } from '../ui/colors';
 import { projectsCollection, tasksCollection } from './collections';
 
 export type ProjectPatch = Partial<Pick<Project, 'name' | 'color' | 'hourlyRate' | 'archived'>>;

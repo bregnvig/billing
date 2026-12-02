@@ -1,8 +1,8 @@
 import { Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { IsoDate, Project, ProjectColor, TimeEntry } from '@loopme/model';
+import { IsoDate, Project, ProjectColor, Task, TimeEntry } from '@loopme/model';
+import { projectColors, swatch, taskShades } from '../ui/colors';
 import { formatDuration, formatTime } from '../ui/format';
-import { PROJECT_COLORS } from '../ui/marker';
 
 export interface TimelinePeriod {
   id: string;
@@ -12,6 +12,8 @@ export interface TimelinePeriod {
   type: 'work' | 'break';
   /** `null` = unassigned. */
   color: ProjectColor | null;
+  /** The task's shade of the project color; 0 = no task (see `taskShades`). */
+  shade: number;
   /** Project name, e.g. `Acme / API`; `null` when `labelKey` applies. */
   label: string | null;
   /** Translation key used when there's no project name (unassigned, unknown project). */
@@ -40,7 +42,7 @@ const HOUR = 3_600_000;
           [class.bar-unassigned]="bar.type === 'work' && !bar.color"
           [style.left.%]="bar.left"
           [style.width.%]="bar.width"
-          [style.background-color]="bar.color ? 'var(--color-project-' + bar.color + ')' : null"
+          [style.background-color]="bar.fill"
           [attr.aria-label]="
             'timeline.period'
               | translate
@@ -111,6 +113,7 @@ export class DayTimeline {
         left,
         width: Math.max(0.5, this.#pct(end) - left),
         running: p.end === null,
+        fill: p.color ? swatch(p.color, p.shade) : null,
         label: p.type === 'break' ? null : p.label,
         labelKey: p.type === 'break' ? 'timeline.break' : p.labelKey,
         startText: formatTime(p.start),
@@ -137,19 +140,27 @@ export class DayTimeline {
 }
 
 /** A day's periods for the timeline, oldest first. Projects without a color get one by position. */
-export const timelinePeriods = (entries: readonly TimeEntry[], date: IsoDate, projects: readonly Project[]): TimelinePeriod[] => {
-  const byId = new Map(projects.map((p, i) => [p.id, { color: p.color ?? PROJECT_COLORS[i % PROJECT_COLORS.length], name: p.name }]));
+export const timelinePeriods = (
+  entries: readonly TimeEntry[],
+  date: IsoDate,
+  projects: readonly Project[],
+  tasks: readonly Task[],
+): TimelinePeriod[] => {
+  const colors = projectColors(projects);
+  const shades = taskShades(tasks);
   return entries
     .filter(e => e.date === date)
     .flatMap(e => {
-      const project = e.projectId ? byId.get(e.projectId) : undefined;
+      const project = projects.find(p => p.id === e.projectId);
+      const task = project && tasks.find(t => t.id === e.taskId);
       return e.periods.map(p => ({
         id: p.id,
         start: p.start,
         end: p.end,
         type: p.type,
-        color: project?.color ?? null,
-        label: project?.name ?? null,
+        color: project ? colors.get(project.id)! : null,
+        shade: task ? (shades.get(task.id) ?? 0) : 0,
+        label: project ? (task ? `${project.name} / ${task.name}` : project.name) : null,
         labelKey: project ? null : e.projectId ? 'timeline.unknownProject' : 'timeline.unassigned',
       }));
     })

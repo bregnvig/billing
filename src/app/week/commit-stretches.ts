@@ -5,7 +5,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { DayCommits, dayStretches } from '../data/commit-insight';
 import { LanguageService } from '../i18n/language.service';
 import { formatTime, formatWeekdayShort } from '../ui/format';
-import { Marker, PROJECT_COLORS } from '../ui/marker';
+import { projectColors, taskShades } from '../ui/colors';
+import { Marker } from '../ui/marker';
 
 /**
  * The week view's Commits panel for one day: each stretch of the day as the commit matching sees
@@ -33,17 +34,20 @@ export class CommitStretches {
 
   protected readonly fetched = computed(() => this.day().commits !== null);
 
+  readonly #colors = computed(() => projectColors(this.projects()));
+  readonly #shades = computed(() => taskShades(this.tasks()));
+
   protected readonly stretches = computed(() =>
     dayStretches(this.date(), this.day(), this.rules(), this.now()).map((s, i) => {
       const project = s.assignment && this.projects().find(p => p.id === s.assignment!.projectId);
       const task = s.assignment?.taskId ? this.tasks().find(t => t.id === s.assignment!.taskId) : undefined;
-      const index = project ? this.projects().indexOf(project) : 0;
       return {
         key: `${i}-${s.start.getTime()}`,
         time: `${this.#time(s.start)}–${this.#time(s.end)}`,
         kind: s.kind,
         label: project ? (task ? `${project.name} / ${task.name}` : project.name) : null,
-        color: project ? (project.color ?? PROJECT_COLORS[index % PROJECT_COLORS.length]) : null,
+        color: project ? this.#colors().get(project.id)! : null,
+        shade: task ? (this.#shades().get(task.id) ?? 0) : 0,
         reasonKey: `overview.needsProject.reason.${s.kind}`,
         repos: s.repos.join(', '),
         commits: s.commits.map(c => ({ key: c.sha, time: this.#time(c.at), repo: c.repo, name: c.repo.split('/')[1] })),

@@ -2,12 +2,13 @@ import { afterNextRender, Component, computed, ElementRef, inject, input, output
 import { Assignment, Project, ProjectColor, Task } from '@loopme/model';
 import { TranslatePipe } from '@ngx-translate/core';
 import { formatClock } from './clock-time';
-import { Marker, PROJECT_COLORS } from './marker';
+import { projectColors, taskShades } from './colors';
+import { Marker } from './marker';
 
 export type PickerOption =
   | { kind: 'unassign'; id: string }
   | { kind: 'project'; id: string; project: Project; color: ProjectColor }
-  | { kind: 'task'; id: string; project: Project; task: Task; color: ProjectColor }
+  | { kind: 'task'; id: string; project: Project; task: Task; color: ProjectColor; shade: number }
   | { kind: 'create'; id: string; name: string };
 
 export type PickerResult = { assign: Assignment } | { createProject: string };
@@ -24,15 +25,17 @@ export const pickerOptions = (
   const options: PickerOption[] = [];
   if (allowUnassign && !q) options.push({ kind: 'unassign', id: 'opt-unassign' });
 
+  const colors = projectColors(projects);
+  const shades = taskShades(tasks);
   projects
     .filter(p => !p.archived)
-    .forEach((project, i) => {
-      const color = project.color ?? PROJECT_COLORS[i % PROJECT_COLORS.length];
+    .forEach(project => {
+      const color = colors.get(project.id)!;
       const projectTasks = tasks.filter(t => t.projectId === project.id && !t.archived);
       const taskMatches = projectTasks.filter(t => matches(`${project.name} ${t.name}`));
       if (matches(project.name) || taskMatches.length) options.push({ kind: 'project', id: `opt-p-${project.id}`, project, color });
       for (const task of matches(project.name) ? projectTasks : taskMatches) {
-        options.push({ kind: 'task', id: `opt-t-${task.id}`, project, task, color });
+        options.push({ kind: 'task', id: `opt-t-${task.id}`, project, task, color, shade: shades.get(task.id) ?? 0 });
       }
     });
 
@@ -88,7 +91,7 @@ export const pickerOptions = (
               {{ option.project.name }}
             }
             @case ('task') {
-              <app-marker [color]="option.color" />
+              <app-marker [color]="option.color" [shade]="option.shade" />
               <span class="text-muted">{{ option.project.name }} /</span>
               {{ option.task.name }}
               @if (option.task.defaultHours; as hours) {

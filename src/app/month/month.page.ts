@@ -19,7 +19,8 @@ import { LanguageService } from '../i18n/language.service';
 import { dayStart } from '../overview/dates';
 import { injectNow } from '../ui/clock';
 import { formatAmount, formatDuration, formatMonth, formatRange } from '../ui/format';
-import { Marker, PROJECT_COLORS } from '../ui/marker';
+import { projectColors } from '../ui/colors';
+import { Marker } from '../ui/marker';
 
 const isMonth = (value: string | undefined): value is string => !!value && /^\d{4}-\d{2}$/.test(value);
 
@@ -76,13 +77,11 @@ export class MonthPage {
   );
 
   protected readonly cards = computed(() => {
+    const colors = projectColors(this.#catalog.projects());
     const projects = new Map(
       this.#catalog
         .projects()
-        .map((p, i): [string, { name: string; color: ProjectColor }] => [
-          p.id,
-          { name: p.name, color: p.color ?? PROJECT_COLORS[i % PROJECT_COLORS.length] },
-        ]),
+        .map((p): [string, { name: string; color: ProjectColor }] => [p.id, { name: p.name, color: colors.get(p.id)! }]),
     );
     const taskNames = new Map(this.#catalog.tasks().map(t => [t.id, t.name]));
     const rows = this.#summary().rows;

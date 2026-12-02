@@ -3,6 +3,16 @@
 // Rules: .claude/skills/ui-design/SKILL.md
 :root {
   color-scheme: light dark;
+  // Task shades (src/app/ui/colors.ts `swatch`): oklch lightness/hue steps from the project color,
+  // with lightness clamped so a shade keeps at least 3:1 on the surface. Light values; dark in dark-tokens.
+  --shade-l-min: 0.3;
+  --shade-l-max: 0.68;
+  --shade-1-l: -0.17;
+  --shade-1-h: 0;
+  --shade-2-l: 0.09;
+  --shade-2-h: 25;
+  --shade-3-l: -0.05;
+  --shade-3-h: -25;
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -38,6 +48,14 @@
   --color-project-purple: #d7aefb;
   --color-project-yellow: #fdd663;
   --color-project-red: #f28b82;
+  --shade-l-min: 0.6;
+  --shade-l-max: 0.95;
+  --shade-1-l: -0.22;
+  --shade-1-h: 0;
+  --shade-2-l: 0.1;
+  --shade-2-h: 25;
+  --shade-3-l: -0.1;
+  --shade-3-h: -25;
 }
 
 :root[data-theme='dark'] {

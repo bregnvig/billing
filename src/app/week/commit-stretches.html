@@ -15,7 +15,7 @@
     <span class="w-36 shrink-0 tabular-nums">{{ s.time }}</span>
     <span class="flex min-w-48 flex-1 items-center gap-2">
       @if (s.kind === 'assigned' && s.color) {
-      <app-marker [color]="s.color" />
+      <app-marker [color]="s.color" [shade]="s.shade" />
       {{ s.label }} } @else if (s.kind === 'assigned') {
       <span class="text-muted">{{ 'timeline.unknownProject' | translate }}</span>
       } @else {

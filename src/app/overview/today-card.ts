@@ -141,7 +141,7 @@ export class TodayCard {
     }
   };
 
-  protected readonly todayPeriods = computed(() => timelinePeriods(this.entries(), this.today(), this.projects()));
+  protected readonly todayPeriods = computed(() => timelinePeriods(this.entries(), this.today(), this.projects(), this.tasks()));
 
   protected readonly running = computed(() => {
     const r = runningPeriod(this.entries());
