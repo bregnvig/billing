@@ -54,7 +54,7 @@ export class PreviousDayCard {
   protected readonly isYesterday = computed(() => this.date() === addDays(toIsoDate(this.now()), -1));
   protected readonly title = computed(() => formatDay(this.start(), this.#locale()));
   protected readonly week = computed(() => startOfWeek(this.date()));
-  protected readonly periods = computed(() => timelinePeriods(this.entries(), this.date(), this.projects()));
+  protected readonly periods = computed(() => timelinePeriods(this.entries(), this.date(), this.projects(), this.tasks()));
   protected readonly worked = computed(() =>
     formatDuration(
       this.entries()

@@ -3,7 +3,7 @@ import { projectNameProblem } from '@loopme/model';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LiveCatalog } from '../data/live-catalog';
 import { ProjectsService } from '../data/projects.service';
-import { PROJECT_COLORS } from '../ui/marker';
+import { projectColors } from '../ui/colors';
 import { ProjectCard } from './project-card';
 
 /** Projects and their tasks: create, rename, color, archive, default hours. */
@@ -22,9 +22,10 @@ export class ProjectsPage {
   protected readonly tasks = this.#catalog.tasks;
   protected readonly repoRules = this.#catalog.repoRules;
   /** Each project with the color it's shown in (by position when it has none). */
-  readonly #withColors = computed(() =>
-    this.projects().map((project, i) => ({ project, color: project.color ?? PROJECT_COLORS[i % PROJECT_COLORS.length] })),
-  );
+  readonly #withColors = computed(() => {
+    const colors = projectColors(this.projects());
+    return this.projects().map(project => ({ project, color: colors.get(project.id)! }));
+  });
   protected readonly active = computed(() => this.#withColors().filter(p => !p.project.archived));
   protected readonly archived = computed(() => this.#withColors().filter(p => p.project.archived));
   protected readonly showArchived = signal(false);

@@ -27,7 +27,8 @@ import { LanguageService } from '../i18n/language.service';
 import { DayTimeline, TimelinePeriod } from '../overview/day-timeline';
 import { injectNow } from '../ui/clock';
 import { formatDay, formatDuration, formatLongDate, formatRange, formatTime } from '../ui/format';
-import { Marker, PROJECT_COLORS } from '../ui/marker';
+import { projectColors, taskShades } from '../ui/colors';
+import { Marker } from '../ui/marker';
 import { PickerResult, ProjectPicker } from '../ui/project-picker';
 import { AddPeriodForm, NewPeriod } from './add-period-form';
 import { CommitStretches } from './commit-stretches';
@@ -157,13 +158,10 @@ export class WeekPage {
   // --- Days ------------------------------------------------------------------------------
 
   readonly #names = computed(() => {
-    const tasks = new Map(this.tasks().map(t => [t.id, t.name]));
-    const projects = new Map(
-      this.projects().map((p, i): [string, { name: string; color: ProjectColor }] => [
-        p.id,
-        { name: p.name, color: p.color ?? PROJECT_COLORS[i % PROJECT_COLORS.length] },
-      ]),
-    );
+    const shades = taskShades(this.tasks());
+    const tasks = new Map(this.tasks().map(t => [t.id, { name: t.name, shade: shades.get(t.id) ?? 0 }]));
+    const colors = projectColors(this.projects());
+    const projects = new Map(this.projects().map(p => [p.id, { name: p.name, color: colors.get(p.id)! }]));
     return { projects, tasks };
   });
 
@@ -189,7 +187,8 @@ export class WeekPage {
                 projectId: entry.projectId,
                 taskId: entry.taskId,
                 color: project?.color ?? null,
-                label: project ? (task ? `${project.name} / ${task}` : project.name) : null,
+                shade: project && task ? task.shade : 0,
+                label: project ? (task ? `${project.name} / ${task.name}` : project.name) : null,
                 labelKey: project ? null : entry.projectId ? 'timeline.unknownProject' : 'timeline.unassigned',
                 durationMs: (period.end ?? this.now()).getTime() - period.start.getTime(),
                 startText: formatTime(period.start),

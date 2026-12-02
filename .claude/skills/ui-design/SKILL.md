@@ -147,6 +147,8 @@ Projects store a palette key (`ProjectColor` in `model/entities.ts`, imported as
 
 All are >= 3:1 on `surface` in their theme. Define them as `--color-project-<key>` tokens. A project is always shown as **marker + name**, never color alone. Projects with `color: null` get a key by their position in the list.
 
+**Tasks get a shade of their project's color**, computed, never stored or picked: oklch steps from the project color (`oklch(from …)`): 1 = darker, 2 = lighter with hue +25°, 3 = slightly darker with hue −25°, cycling 1→2→3 by the task's creation order within the project. They must be clearly distinct from each other and from the project color (a mix towards `ink` was too subtle in dark mode), but stay in the project's color family: hue shifts beyond ±25° start to look like another project. The steps and lightness limits are theme tokens (`--shade-*` in styles.scss), clamped so every shade keeps at least 3:1 on the surface. Time on a project without a task uses the plain project color. A task keeps its project's marker shape and is shown as marker + `Project / Task`. Use the helpers in `src/app/ui/colors.ts` (`projectColors`, `taskShades`, `swatch`) and `<app-marker [shade]>`, never compute colors by hand.
+
 ## 2a. Light and dark themes
 
 Both themes are first-class. The Firebase screenshots are dark, and light follows the same structure with Google's light palette.

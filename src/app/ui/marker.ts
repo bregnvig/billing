@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { ProjectColor } from '@loopme/model';
+import { swatch } from './colors';
 
 /** Marker shape per palette key, so projects never rely on color alone (ui-design skill). */
 const SHAPES: Record<ProjectColor, string> = {
@@ -13,8 +14,6 @@ const SHAPES: Record<ProjectColor, string> = {
   red: 'M6 0.8l1.5 3.4 3.7.3-2.8 2.4.9 3.6L6 8.6 2.7 10.5l.9-3.6L.8 4.5l3.7-.3z', // star
 };
 
-export const PROJECT_COLORS = Object.keys(SHAPES) as ProjectColor[];
-
 @Component({
   selector: 'app-marker',
   host: { class: 'inline-block shrink-0' },
@@ -26,6 +25,8 @@ export const PROJECT_COLORS = Object.keys(SHAPES) as ProjectColor[];
 })
 export class Marker {
   readonly color = input.required<ProjectColor>();
+  /** 0 = the project color, 1+ = a task's shade of it (see `taskShades`). Same shape either way. */
+  readonly shade = input(0);
   protected readonly shape = computed(() => SHAPES[this.color()]);
-  protected readonly fill = computed(() => `var(--color-project-${this.color()})`);
+  protected readonly fill = computed(() => swatch(this.color(), this.shade()));
 }

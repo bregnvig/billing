@@ -5,7 +5,8 @@ import { ProjectsService } from '../data/projects.service';
 import { LanguageService } from '../i18n/language.service';
 import { formatClock } from '../ui/clock-time';
 import { formatAmount, formatRateInput } from '../ui/format';
-import { Marker, PROJECT_COLORS } from '../ui/marker';
+import { PROJECT_COLORS, taskShades } from '../ui/colors';
+import { Marker } from '../ui/marker';
 import { ToastService } from '../ui/toast.service';
 import { RepoRules } from './repo-rules';
 import { TaskForm, TaskFormValue } from './task-form';
@@ -31,6 +32,8 @@ export class ProjectCard {
   readonly #locale = inject(LanguageService).locale;
 
   protected readonly colors = PROJECT_COLORS;
+  /** Each task's shade of the project color, shown next to its name. */
+  protected readonly shades = computed(() => taskShades(this.tasks()));
   protected readonly clock = formatClock;
   protected readonly renaming = signal(false);
   protected readonly name = signal('');

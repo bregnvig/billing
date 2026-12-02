@@ -4,7 +4,8 @@ import { overlapping, Period, PeriodType, Project, ProjectColor, Task } from '@l
 import { TranslatePipe } from '@ngx-translate/core';
 import { atClock, formatClock, parseClock } from '../ui/clock-time';
 import { formatTime } from '../ui/format';
-import { Marker, PROJECT_COLORS } from '../ui/marker';
+import { PROJECT_COLORS, projectColors, taskShades } from '../ui/colors';
+import { Marker } from '../ui/marker';
 import { PickerResult, ProjectPicker } from '../ui/project-picker';
 
 export interface NewPeriod {
@@ -92,18 +93,18 @@ export class AddPeriodForm {
       : [];
   });
 
-  protected readonly projectLabel = computed((): { name: string; color: ProjectColor } | null => {
+  protected readonly projectLabel = computed((): { name: string; color: ProjectColor; shade: number } | null => {
     const chosen = this.project();
     if (!chosen) return null;
     if ('createProject' in chosen)
-      return { name: chosen.createProject, color: PROJECT_COLORS[this.projects().length % PROJECT_COLORS.length] };
-    const index = this.projects().findIndex(p => p.id === chosen.assign.projectId);
-    const project = this.projects()[index];
+      return { name: chosen.createProject, color: PROJECT_COLORS[this.projects().length % PROJECT_COLORS.length], shade: 0 };
+    const project = this.projects().find(p => p.id === chosen.assign.projectId);
     if (!project) return null;
     const task = this.tasks().find(t => t.id === chosen.assign.taskId);
     return {
       name: task ? `${project.name} / ${task.name}` : project.name,
-      color: project.color ?? PROJECT_COLORS[index % PROJECT_COLORS.length],
+      color: projectColors(this.projects()).get(project.id)!,
+      shade: task ? (taskShades(this.tasks()).get(task.id) ?? 0) : 0,
     };
   });
 

@@ -241,7 +241,7 @@
                   <span class="material-symbols-outlined text-muted" aria-hidden="true">coffee</span>
                   <span class="text-muted">{{ 'timeline.break' | translate }}</span>
                   } @else if (item.color) {
-                  <app-marker [color]="item.color" />
+                  <app-marker [color]="item.color" [shade]="item.shade" />
                   {{ item.label }} @if (item.fromCommits) {
                   <span
                     class="material-symbols-outlined text-base text-muted"

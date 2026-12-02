@@ -121,7 +121,10 @@
       (cancelled)="taskForm.set(null)" />
     } @else {
     <div class="flex min-h-10 flex-wrap items-center gap-x-4 gap-y-1 px-2">
-      <span class="min-w-40 flex-1">{{ task.name }}</span>
+      <span class="flex min-w-40 flex-1 items-center gap-2">
+        <app-marker [color]="color()" [shade]="shades().get(task.id) ?? 0" />
+        {{ task.name }}
+      </span>
       @if (task.hourlyRate !== null) {
       <span class="text-muted tabular-nums">{{ 'projects.rate.perHour' | translate: { amount: amount(task.hourlyRate) } }}</span>
       }
