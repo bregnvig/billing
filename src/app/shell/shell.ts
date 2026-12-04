@@ -17,7 +17,7 @@ const DESKTOP = '(min-width: 768px)';
 @Component({
   selector: 'app-shell',
   imports: [NgTemplateOutlet, RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, ToastHost],
-  host: { '(document:keydown.escape)': 'closeMenu(true)' },
+  host: { class: 'block min-h-full', '(document:keydown.escape)': 'closeMenu(true)' },
   templateUrl: './shell.html',
 })
 export class Shell {
