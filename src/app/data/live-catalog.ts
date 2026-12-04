@@ -1,4 +1,5 @@
 import { computed, Injectable } from '@angular/core';
+import { sortProjects } from '@loopme/model';
 import { liveProjects, liveRepoRules, liveTasks } from './live';
 
 /**
@@ -12,8 +13,8 @@ export class LiveCatalog {
   readonly #tasks = liveTasks();
   readonly #rules = liveRepoRules();
 
-  /** Sorted by name. Empty while loading. */
-  readonly projects = computed(() => this.#projects.value() ?? []);
+  /** In the user's order (`sortProjects()`). Empty while loading. */
+  readonly projects = computed(() => sortProjects(this.#projects.value() ?? []));
   /** Sorted by name. Empty while loading. */
   readonly tasks = computed(() => this.#tasks.value() ?? []);
   /** Sorted by repo. Empty while loading. */

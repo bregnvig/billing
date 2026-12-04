@@ -26,6 +26,8 @@ export const projectConverter: FirestoreDataConverter<Project> = {
       color: data['color'] ?? null,
       hourlyRate: rateFromFirestore(data['hourlyRate']),
       archived: data['archived'] ?? false,
+      // Older documents have no order.
+      order: typeof data['order'] === 'number' ? data['order'] : null,
       ...auditFromFirestore(data),
     };
   },

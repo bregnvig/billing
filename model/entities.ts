@@ -23,6 +23,8 @@ export interface Project {
   hourlyRate: number | null;
   /** Archived projects are hidden from pickers but keep their history. */
   archived: boolean;
+  /** Position in lists (0 first), set by rearranging; `null` = not placed yet, after the placed ones by name. See `sortProjects()`. */
+  order: number | null;
   createdAt: Date;
   updatedAt: Date;
 }

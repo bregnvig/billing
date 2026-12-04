@@ -37,10 +37,27 @@
     (click)="startRename()">
     <span class="material-symbols-outlined" aria-hidden="true">edit</span>
   </button>
+  @if (!project().archived) {
+  <div class="ml-auto flex items-center">
+    @for (m of moves(); track m.step) {
+    <button
+      #moveButton
+      type="button"
+      class="flex size-9 items-center justify-center rounded-full text-muted transition-colors duration-150 hover:bg-raised hover:text-ink disabled:pointer-events-none disabled:opacity-40"
+      [disabled]="busy() || m.disabled"
+      [attr.aria-label]="m.label | translate: { name: project().name }"
+      [title]="m.label | translate: { name: project().name }"
+      (click)="move(m.step)">
+      <span class="material-symbols-outlined" aria-hidden="true">{{ m.icon }}</span>
+    </button>
+    }
+  </div>
+  }
   <button
     type="button"
-    class="ml-auto flex h-9 items-center gap-1 rounded-full px-4 text-muted transition-colors duration-150 hover:bg-raised hover:text-ink disabled:opacity-60"
+    class="flex h-9 items-center gap-1 rounded-full px-4 text-muted transition-colors duration-150 hover:bg-raised hover:text-ink disabled:opacity-60"
     [disabled]="busy()"
+    [class.ml-auto]="project().archived"
     (click)="setArchived(!project().archived)">
     <span class="material-symbols-outlined" aria-hidden="true">{{ project().archived ? 'unarchive' : 'archive' }}</span>
     {{ (project().archived ? 'projects.restore' : 'projects.archive') | translate }}

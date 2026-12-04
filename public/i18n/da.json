@@ -282,6 +282,8 @@
     "creating": "Opretter…",
     "none": "Ingen projekter endnu. Opret et ovenfor eller fra ugevisningen, når du tildeler tid.",
     "name": "Projektnavn",
+    "moveUp": "Flyt {{name}} op",
+    "moveDown": "Flyt {{name}} ned",
     "rename": "Omdøb {{name}}",
     "save": "Gem",
     "cancel": "Annuller",
