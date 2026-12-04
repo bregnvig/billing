@@ -10,9 +10,14 @@ export const PROJECT_COLORS: readonly ProjectColor[] = ['blue', 'orange', 'pink'
  */
 const SHADES = 3;
 
-/** Each project's palette key: its own, or one by its position in the list. */
-export const projectColors = (projects: readonly Project[]): Map<string, ProjectColor> =>
-  new Map(projects.map((p, i) => [p.id, p.color ?? PROJECT_COLORS[i % PROJECT_COLORS.length]]));
+/**
+ * Each project's palette key: its own, or one by its position by name, so rearranging the
+ * projects doesn't change the colors of those without one.
+ */
+export const projectColors = (projects: readonly Project[]): Map<string, ProjectColor> => {
+  const byName = [...projects].sort((a, b) => a.name.localeCompare(b.name));
+  return new Map(byName.map((p, i) => [p.id, p.color ?? PROJECT_COLORS[i % PROJECT_COLORS.length]]));
+};
 
 /**
  * Each task's shade of its project's color: 1, 2, 3, 1, … by creation order within the project,

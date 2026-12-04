@@ -32,3 +32,20 @@ export const defaultHoursProblem = (start: number | null, end: number | null): H
 
 export const toDefaultHours = (start: number | null, end: number | null): DefaultHours | null =>
   start !== null && end !== null && end > start ? { start, end } : null;
+
+/** Projects in the user's order: placed ones by `order`, then the rest by name. */
+export const sortProjects = <P extends Pick<Project, 'name' | 'order'>>(projects: readonly P[]): P[] =>
+  [...projects].sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.name.localeCompare(b.name));
+
+/**
+ * The project ids in the order after moving `id` one step (`-1` up, `1` down) among `ids`.
+ * Unchanged when it is already at that end.
+ */
+export const moveProject = (ids: readonly string[], id: string, step: -1 | 1): string[] => {
+  const from = ids.indexOf(id);
+  const to = from + step;
+  if (from < 0 || to < 0 || to >= ids.length) return [...ids];
+  const next = [...ids];
+  [next[from], next[to]] = [next[to], next[from]];
+  return next;
+};

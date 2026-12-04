@@ -8,6 +8,7 @@ const project = (id: string, color: Project['color'] = null): Project => ({
   color,
   hourlyRate: null,
   archived: false,
+  order: null,
   createdAt: new Date(0),
   updatedAt: new Date(0),
 });
@@ -23,9 +24,15 @@ const task = (id: string, projectId: string, created: number, name = id): Task =
 });
 
 describe('colors', () => {
-  it("uses a project's own color, else one by position", () => {
+  it("uses a project's own color, else one by position by name", () => {
     const colors = projectColors([project('a'), project('b', 'red'), project('c')]);
     expect([...colors.values()]).toEqual(['blue', 'red', 'pink']);
+  });
+
+  it('keeps the fallback colors when the projects are rearranged', () => {
+    const colors = projectColors([project('c'), project('b', 'red'), project('a')]);
+    expect(colors.get('a')).toBe('blue');
+    expect(colors.get('c')).toBe('pink');
   });
 
   it('gives tasks shades 1, 2, 3, 1 by creation order within each project', () => {

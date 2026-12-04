@@ -7,6 +7,7 @@ const project = (id: string, name: string, archived = false): Project => ({
   color: null,
   hourlyRate: null,
   archived,
+  order: null,
   createdAt: new Date(0),
   updatedAt: new Date(0),
 });

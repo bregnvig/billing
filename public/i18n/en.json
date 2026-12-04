@@ -282,6 +282,8 @@
     "creating": "Creating…",
     "none": "No projects yet. Create one above, or from the week view while assigning time.",
     "name": "Project name",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
     "rename": "Rename {{name}}",
     "save": "Save",
     "cancel": "Cancel",

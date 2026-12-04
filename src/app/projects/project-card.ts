@@ -1,5 +1,5 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
-import { parseRate, Project, projectNameProblem, ProjectColor, rateProblem, RepoRule, Task } from '@loopme/model';
+import { afterNextRender, Component, computed, effect, ElementRef, inject, Injector, input, signal, viewChildren } from '@angular/core';
+import { moveProject, parseRate, Project, projectNameProblem, ProjectColor, rateProblem, RepoRule, Task } from '@loopme/model';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ProjectsService } from '../data/projects.service';
 import { LanguageService } from '../i18n/language.service';
@@ -30,6 +30,7 @@ export class ProjectCard {
   readonly #service = inject(ProjectsService);
   readonly #toasts = inject(ToastService);
   readonly #locale = inject(LanguageService).locale;
+  readonly #injector = inject(Injector);
 
   protected readonly colors = PROJECT_COLORS;
   /** Each task's shade of the project color, shown next to its name. */
@@ -47,6 +48,22 @@ export class ProjectCard {
   protected readonly ownTasks = computed(() => this.tasks().filter(t => t.projectId === this.project().id));
   protected readonly activeTasks = computed(() => this.ownTasks().filter(t => !t.archived));
   protected readonly archivedTasks = computed(() => this.ownTasks().filter(t => t.archived));
+  /** Active projects' ids in the shown order; only active projects are rearranged. */
+  readonly #activeIds = computed(() =>
+    this.projects()
+      .filter(p => !p.archived)
+      .map(p => p.id),
+  );
+  /** The move up / move down buttons, with whether each can move from where the project is. */
+  protected readonly moves = computed(() => {
+    const ids = this.#activeIds();
+    const at = ids.indexOf(this.project().id);
+    return [
+      { step: -1 as const, icon: 'arrow_upward', label: 'projects.moveUp', disabled: at <= 0 },
+      { step: 1 as const, icon: 'arrow_downward', label: 'projects.moveDown', disabled: at < 0 || at >= ids.length - 1 },
+    ];
+  });
+  protected readonly moveButtons = viewChildren<ElementRef<HTMLButtonElement>>('moveButton');
   protected readonly nameProblem = computed(() => projectNameProblem(this.name(), this.projects(), this.project().id));
 
   /** The stored rate as field text. A computed, so saving another field doesn't reset what's typed. */
@@ -116,6 +133,27 @@ export class ProjectCard {
         actionLabel: 'weekView.undo',
         action: () => this.#service.updateProject(id, { archived: !archived }),
       });
+    }
+  };
+
+  /**
+   * Moves the project one step up or down. Archived ones keep their place after the active ones.
+   * Focus stays on the arrow (or the other one, once this end is reached) after the list re-renders.
+   */
+  protected readonly move = async (step: -1 | 1): Promise<void> => {
+    const ids = moveProject(this.#activeIds(), this.project().id, step);
+    const archived = this.projects()
+      .filter(p => p.archived)
+      .map(p => p.id);
+    if (await this.#run(() => this.#service.reorderProjects([...ids, ...archived], this.projects()))) {
+      afterNextRender(
+        () => {
+          const [up, down] = this.moveButtons().map(b => b.nativeElement);
+          const wanted = step < 0 ? up : down;
+          (wanted?.disabled ? (step < 0 ? down : up) : wanted)?.focus();
+        },
+        { injector: this.#injector },
+      );
     }
   };
 

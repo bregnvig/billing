@@ -10,7 +10,7 @@
 
 ## Domain model
 
-- **Project**: something hours can be booked against. Every time entry is booked on at most one project.
+- **Project**: something hours can be booked against. Every time entry is booked on at most one project. Projects are listed in **your order** (`order`, rearranged with the arrows on the Projects page; `sortProjects()`), which the Projects page and the pickers follow; projects not placed yet come after, by name. Colors picked by position go by name, so rearranging doesn't change them.
 - **Task**: an optional subdivision of a project. A time entry may or may not reference a task.
 - **Hourly rate** (DKK, optional) on projects and tasks: a task's own rate wins, otherwise the project's (`model/rates.ts`). Amounts count whole minutes, like the durations shown. Prices show **only in the month view**; time without a rate is reported, not priced.
 - **Time entry**: all time on **one day** for one project + task combination. Document id is `{date}_{projectId}_{taskId}` (empty segments for null), see `timeEntryId()`.
@@ -113,7 +113,7 @@ Collections: `projects`, `tasks`, `timeEntries`, `repoRules` (owner read/write),
 - **Tools come from mise** (`mise.toml`): Node 24 (as in CI), npm 11.20.0 (as `packageManager`) and Java 21 (Temurin, for the emulators). First time: `mise trust && mise install`, then `npm ci && npm ci --prefix functions`. `node_modules/.bin` is on the PATH, so `firebase` is the project's own firebase-tools. Keep Node in `mise.toml` and the workflows' `node-version` in sync.
 - `npm run emulators`: build the functions and start the Firebase emulators (UI at http://127.0.0.1:4100, Firestore 8180, Auth 9199, Functions 5101). Data is saved to `.firebase-data/` on exit. The ports are non-default because the F2020 project's emulator uses the defaults.
 - `npm run kill-ports`: force-kills whatever listens on this project's emulator ports (same approach as F2020, via `kill-port`). It's `kill -9`, so the emulator does **not** export data; prefer Ctrl+C and use this only when the emulator won't die.
-- `npm start`: dev server (`ng serve`). Expects the emulators to be running
+- `npm start`: dev server (`ng serve`) at http://localhost:4500. Expects the emulators to be running
 - `npm run build`: production build (real project)
 - `npm run deploy:prod`: production build + `firebase deploy --project prod` (Hosting, Firestore rules, Functions). Needs `firebase login` and the Blaze plan for Functions
 - `npm test`: run the web app's unit tests

@@ -4,7 +4,7 @@ import { amountFor, effectiveRate, monthAmounts, parseRate, rateProblem } from '
 import { monthSummary } from './summary';
 
 const audit = { archived: false, createdAt: new Date(0), updatedAt: new Date(0) };
-const project = (id: string, hourlyRate: number | null): Project => ({ id, name: id, color: null, hourlyRate, ...audit });
+const project = (id: string, hourlyRate: number | null): Project => ({ id, name: id, color: null, hourlyRate, order: null, ...audit });
 const task = (id: string, projectId: string, hourlyRate: number | null): Task => ({
   id,
   projectId,
